@@ -1,79 +1,880 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b132b">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Guitar chord library</title>
+<title>Guitar Chord Library</title>
+<meta name="theme-color" content="#0b132b">
+<link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="A guitar chord library with extended chords. Pick a key to get matching chords and ten progressions, search and filter chords, see fretboard diagrams, hear them, save favourites and track chords learned or want to learn. Clean, minimal chord chart or dictionary.">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('chordtheme');
+    if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
+    else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme:light)').matches)document.documentElement.setAttribute('data-theme','light');
+  }catch(e){}
+})();
+</script>
 <style>
-:root{--bg:#fff;--ink:#17211d;--mute:#64706a;--line:#dde3e0;--acc:#0b6e5f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131816;--ink:#e8eeeb;--mute:#98a59f;--line:#2c3531;--acc:#4cc2ac;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#131816;--ink:#e8eeeb;--mute:#98a59f;--line:#2c3531;--acc:#4cc2ac;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:24px 18px}
-h1{font-size:1.4rem;margin:0 0 16px}
-input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
-button{cursor:pointer}
-button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#q{flex:1;min-width:160px}
-#detail{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:20px 0;margin:16px 0;border-block:1px solid var(--line)}
-#detail>svg{width:190px}
-#detail h2{font-size:3rem;line-height:1;margin:0 0 8px}
-#detail p{color:var(--mute);margin:0 0 12px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;margin:12px 0}
-#grid button{border:1px solid transparent;padding:8px}
-#grid button:hover,#grid button.on{border-color:var(--acc)}
-#grid svg{width:100%;display:block}
-svg{fill:var(--ink);stroke:var(--line)}
-svg text{stroke:none;font-size:11px;text-anchor:middle;fill:var(--mute)}
-svg circle{stroke:none}
-[hidden]{display:none!important}
-main{padding-bottom:320px}
-nav{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--line);margin-bottom:28px}
-nav a{color:var(--mute);text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}
-nav a[aria-current]{color:var(--ink);border-color:var(--acc);font-weight:700}
-#detail{position:fixed;left:0;right:0;bottom:0;margin:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--acc);border-bottom:0;gap:14px;flex-wrap:nowrap;justify-content:center}
-#detail>svg{width:105px;flex:none}
-#detail h2{font-size:1.6rem}
-#detail .row{gap:6px}
-#jam h3{margin-top:28px}
-#jam .row{gap:12px}
-.prog{padding:18px 0}
-#jam{margin-bottom:24px}
-#jam h3{font-size:1rem;margin:16px 0 8px}
-.prog{border-top:1px solid var(--line);padding:10px 0}
-.prog p{margin:0 0 6px;color:var(--mute)}
+:root {
+  --bg: #090e1a;
+  --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.14), transparent 65%),
+             radial-gradient(ellipse 60% 40% at 95% 15%, rgba(56, 189, 248, 0.08), transparent 60%);
+  --surface: #111827;
+  --surface-2: #182235;
+  --surface-hover: #1f2c44;
+  --glass: rgba(15, 23, 42, 0.88);
+  --ink: #f8fafc;
+  --ink-soft: #cbd5e1;
+  --mute: #94a3b8;
+  --line: rgba(148, 163, 184, 0.16);
+  --line-strong: rgba(148, 163, 184, 0.28);
+  --acc: #f59e0b;
+  --acc-bright: #fbbf24;
+  --acc-ink: #0b1120;
+  --acc-soft: rgba(245, 158, 11, 0.14);
+  --acc-ring: rgba(245, 158, 11, 0.35);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.14);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --shadow-sheet: 0 -12px 40px rgba(0, 0, 0, 0.55);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f4ef;
+  --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 119, 6, 0.10), transparent 65%),
+             radial-gradient(ellipse 60% 40% at 95% 15%, rgba(14, 116, 144, 0.06), transparent 60%);
+  --surface: #ffffff;
+  --surface-2: #f1ede4;
+  --surface-hover: #eae4d8;
+  --glass: rgba(255, 255, 255, 0.92);
+  --ink: #18181b;
+  --ink-soft: #3f3f46;
+  --mute: #6b6860;
+  --line: rgba(24, 24, 27, 0.10);
+  --line-strong: rgba(24, 24, 27, 0.20);
+  --acc: #d97706;
+  --acc-bright: #b45309;
+  --acc-ink: #ffffff;
+  --acc-soft: rgba(217, 119, 6, 0.12);
+  --acc-ring: rgba(217, 119, 6, 0.30);
+  --teal: #0f766e;
+  --teal-soft: rgba(15, 118, 110, 0.11);
+  --shadow-sm: 0 2px 8px rgba(24, 24, 27, 0.06);
+  --shadow-md: 0 10px 28px rgba(24, 24, 27, 0.09);
+  --shadow-sheet: 0 -10px 36px rgba(24, 24, 27, 0.14);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: var(--bg-glow);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 15px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 310px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #b45309 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fbbf24;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h1 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.icon-pill:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.icon-pill[aria-pressed="true"] {
+  background: var(--acc-soft);
+  border-color: var(--acc);
+  color: var(--acc-bright);
+}
+
+#theme-toggle {
+  padding: 7px 10px;
+}
+
+/* Navigation */
+nav {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: var(--shadow-sm);
+}
+nav::-webkit-scrollbar { display: none; }
+
+nav a {
+  flex: 1 0 auto;
+  text-align: center;
+  color: var(--mute);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 10px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+nav a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+nav a[aria-current="page"] {
+  background: var(--acc);
+  color: var(--acc-ink);
+  font-weight: 700;
+  box-shadow: 0 4px 12px var(--acc-ring);
+}
+
+/* Inputs, Selects, Buttons */
+input, select, button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 13px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder {
+  color: var(--mute);
+}
+
+select {
+  cursor: pointer;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+  color: var(--acc-bright);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Key Picker Hero Bar */
+#keypick {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+#keypick label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#jamkey {
+  min-width: 96px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--acc-bright);
+  background: var(--acc-soft);
+  border: 1px solid var(--acc);
+  border-radius: 10px;
+  padding: 7px 14px;
+  text-align: center;
+}
+
+/* Jam / Progressions / Picking Section */
+#jam {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jam-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+#jam h3 {
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--mute);
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+#jam .row {
+  gap: 10px;
+}
+
+/* Chord Pill Buttons in Jam / Progressions / Picking */
+#jam button[data-c] {
+  min-width: 68px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+}
+
+#jam button[data-c]:hover {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+  color: var(--acc-bright);
+  transform: translateY(-1px);
+}
+
+/* Details "More colour" */
+#jam details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+#jam summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#jam summary::-webkit-details-marker { display: none; }
+
+#jam summary::after {
+  content: "＋";
+  font-size: 1rem;
+  color: var(--acc);
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+#jam details[open] summary::after {
+  content: "−";
+}
+
+#jam details[open] summary {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+#jam details h3 {
+  margin-top: 14px;
+}
+#jam details h3:first-of-type {
+  margin-top: 4px;
+}
+
+/* Progressions & Picking Cards */
+.prog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.16s ease;
+}
+
+.prog:hover {
+  border-color: var(--line-strong);
+}
+
+.prog h3 {
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  font-size: 1.05rem !important;
+  color: var(--ink) !important;
+  margin: 0 0 6px !important;
+}
+
+.prog p {
+  margin: 0 0 12px;
+  color: var(--mute);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.prog .pattern-notation {
+  display: inline-block;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  background: var(--surface-2);
+  color: var(--teal);
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  margin-left: 4px;
+}
+
+.picks-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+
+.picks-bar p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  flex: 1;
+  min-width: 220px;
+}
+
+button[data-p], button[data-k] {
+  background: var(--acc);
+  color: var(--acc-ink);
+  border-color: transparent;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-left: auto;
+  box-shadow: 0 4px 14px var(--acc-ring);
+}
+
+button[data-p]:hover, button[data-k]:hover {
+  background: var(--acc-bright);
+  transform: translateY(-1px);
+}
+
+button[data-stop] {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+:root[data-theme="light"] button[data-stop] {
+  color: #dc2626;
+}
+button[data-stop]:hover {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+/* Library Filter Bar */
+.filter-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+#q {
+  flex: 1 1 200px;
+  min-width: 170px;
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+#q:focus {
+  border-color: var(--acc);
+  background: var(--surface);
+}
+
+#key, #type, #list {
+  background: var(--surface-2);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+#count {
+  font-size: 0.84rem;
+  color: var(--mute);
+  font-weight: 500;
+  margin: 0 4px 14px;
+}
+
+/* Chord Grid */
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+
+#grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 8px 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+#grid button:hover {
+  border-color: var(--acc);
+  background: var(--surface-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+#grid button.on {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+  box-shadow: 0 0 0 2px var(--acc-ring);
+}
+
+#grid svg {
+  width: 100%;
+  max-width: 98px;
+  display: block;
+}
+
+#grid p {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--mute);
+  padding: 32px 16px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  margin: 0;
+}
+
+#more {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  margin: 8px auto 0;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+#more:hover {
+  border-color: var(--acc);
+  color: var(--acc-bright);
+}
+
+/* SVG Fretboard Styling */
+svg {
+  fill: var(--acc);
+  stroke: var(--line-strong);
+  stroke-width: 1.3;
+}
+
+svg text {
+  stroke: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--mute);
+}
+
+svg circle {
+  stroke: none;
+  fill: var(--acc);
+}
+
+/* Floating Bottom Detail Sheet */
+#detail {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(100%, 740px);
+  z-index: 50;
+  margin: 0;
+  padding: 16px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--acc);
+  border-inline: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  animation: sheetUp 0.2s ease-out;
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+#detail > svg {
+  width: 116px;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+}
+
+#detail .detail-body {
+  flex: 1;
+  min-width: 0;
+}
+
+#detail .detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#detail h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0 0 4px;
+}
+
+#detail p {
+  color: var(--mute);
+  font-size: 0.84rem;
+  margin: 0 0 11px;
+  line-height: 1.35;
+}
+
+#detail .row {
+  gap: 7px;
+}
+
+#detail select[data-pat] {
+  background: var(--surface-2);
+  padding: 7px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 9px;
+  max-width: 150px;
+}
+
+#detail button {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+
+#detail button[data-a="play"] {
+  background: var(--acc);
+  color: var(--acc-ink);
+  border-color: transparent;
+  font-weight: 700;
+  padding: 7px 15px;
+  box-shadow: 0 3px 10px var(--acc-ring);
+}
+#detail button[data-a="play"]:hover {
+  background: var(--acc-bright);
+}
+
+#detail button[data-a="close"] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mute);
+  padding: 6px 9px;
+  font-size: 0.95rem;
+}
+#detail button[data-a="close"]:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.detail-status {
+  margin-top: 8px;
+}
+
+.detail-status button {
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  border-color: transparent;
+  font-size: 0.78rem !important;
+  padding: 6px 11px !important;
+  border-radius: 999px !important;
+}
+
+.detail-status button[aria-pressed="true"] {
+  background: var(--acc-soft);
+  color: var(--acc-bright);
+  border-color: var(--acc);
+}
+
+.detail-status button[data-a="learned"][aria-pressed="true"] {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+/* Footer */
+.app-footer {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+[hidden] { display: none !important; }
+
+/* Mobile tweaks */
+@media (max-width: 560px) {
+  main { padding: 14px 12px 320px; }
+  .brand-sub { display: none; }
+  h1 { font-size: 1.15rem; }
+  #grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  #detail {
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    border-radius: 18px 18px 0 0;
+  }
+  #detail > svg { width: 92px; padding: 4px; }
+  #detail h2 { font-size: 1.45rem; }
+  #detail select[data-pat] { max-width: 125px; }
+}
 </style>
 </head>
 <body>
 <main>
-<h1>Guitar chord library</h1>
-<nav><a href="#play">Play in a key</a><a href="#progressions">Progressions</a><a href="#picking">Picking</a><a href="#library">Library</a><a href="#mine">My chords</a></nav>
-<div class="row" id="keypick"><label for="jamkey">I want to play in</label><select id="jamkey"></select></div>
-<section id="jam"></section>
-<div id="lib">
-<div class="row">
-<input id="q" type="search" placeholder="Search, e.g. F#m7 or Bbmaj9" aria-label="Search chords">
-<select id="key" aria-label="Root note"></select>
-<select id="type" aria-label="Chord type"></select>
-<select id="list" aria-label="My lists"><option value="fav">Favourites</option><option value="want">Want to learn</option><option value="learned">Learned</option></select>
-</div>
-<section id="detail" aria-live="polite" hidden></section>
-<div id="count" class="row"></div>
-<div id="grid"></div>
-<button id="more">Show more</button>
-</div>
-<p><button id="left" aria-pressed="false">Left-handed</button></p>
-<p><small>Guitar recordings: tonejs-instruments by nbrosowsky (CC BY 3.0), trimmed.</small></p>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.5 4.5l-4.2 4.2"/>
+          <path d="M16.5 3.5l4 4"/>
+          <path d="M14.3 9.7c-1.8-1-4.1-.6-5.5.8-.9.9-1.3 2.1-1.9 2.7-.6.6-1.8 1-2.7 1.9-1.8 1.8-1.8 4.7 0 6.5s4.7 1.8 6.5 0c.9-.9 1.3-2.1 1.9-2.7.6-.6 1.8-1 2.7-1.9 1.4-1.4 1.8-3.7.8-5.5z"/>
+          <circle cx="9.8" cy="14.2" r="1.4"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Guitar Chord Library</h1>
+        <span class="brand-sub">Diagrams, progressions &amp; acoustic playback</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="left" class="icon-pill" aria-pressed="false" title="Toggle left-handed diagrams">Lefty</button>
+      <button id="theme-toggle" class="icon-pill" aria-label="Toggle light or dark theme" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <a href="#play">Play in a key</a>
+    <a href="#progressions">Progressions</a>
+    <a href="#picking">Picking</a>
+    <a href="#library">Library</a>
+    <a href="#mine">My chords</a>
+  </nav>
+
+  <div class="row" id="keypick">
+    <label for="jamkey">I want to play in the key of</label>
+    <select id="jamkey"></select>
+  </div>
+
+  <section id="jam"></section>
+
+  <div id="lib">
+    <div class="row filter-bar">
+      <input id="q" type="search" placeholder="Search chords, e.g. F#m7 or Bbmaj9" aria-label="Search chords">
+      <select id="key" aria-label="Root note"></select>
+      <select id="type" aria-label="Chord type"></select>
+      <select id="list" aria-label="My lists">
+        <option value="fav">Favourites</option>
+        <option value="want">Want to learn</option>
+        <option value="learned">Learned</option>
+      </select>
+    </div>
+    <div id="count" class="row"></div>
+    <div id="grid"></div>
+    <button id="more">Show more</button>
+  </div>
+
+  <section id="detail" aria-live="polite" hidden></section>
+
+  <footer class="app-footer">
+    <small>Guitar recordings: tonejs-instruments by nbrosowsky (CC BY 3.0), trimmed.</small>
+  </footer>
 </main>
+
 <script>
+// Theme toggle
+(function(){
+  const btn=document.getElementById('theme-toggle');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  function sync(){
+    const dark=document.documentElement.getAttribute('data-theme')!=='light';
+    btn.textContent=dark?'☀':'☾';
+    if(meta)meta.content=dark?'#0b132b':'#f6f4ef';
+  }
+  sync();
+  btn.onclick=()=>{
+    const next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+    document.documentElement.setAttribute('data-theme',next);
+    try{localStorage.setItem('chordtheme',next)}catch(e){}
+    sync();
+  };
+})();
+
 const ALT={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
 const N=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FLAT={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
 // suffix, name, required intervals, optional intervals
@@ -132,7 +933,7 @@ function diagram(v){
  const max=Math.max(...v.f),base=max<=4?1:Math.min(...v.f.filter(f=>f>0)),x=i=>20+(left?5-i:i)*16;
  let s='<svg viewBox="0 0 120 122" aria-hidden="true">';
  for(let i=0;i<6;i++)s+=`<path d="M${x(i)} 20V116"/>`;
- for(let j=0;j<5;j++)s+=`<path d="M20 ${20+j*24}H100" ${!j&&base===1?'style="stroke:var(--ink);stroke-width:4"':''}/>`;
+ for(let j=0;j<5;j++)s+=`<path d="M20 ${20+j*24}H100" ${!j&&base===1?'style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"':''}/>`;
  v.f.forEach((f,i)=>s+=f>0?`<circle cx="${x(i)}" cy="${8+(f-base+1)*24}" r="6.5"/>`:`<text x="${x(i)}" y="14">${f?'×':'○'}</text>`);
  if(base>1)s+=`<text x="9" y="36">${base}</text>`;
  return s+'</svg>';
@@ -175,9 +976,9 @@ $('type').innerHTML='<option value="">All types</option>'+T.map((t,i)=>`<option 
 $('key').value='0';
 function detail(){
  const list=shapes(sel),v=list[alt],m=store[sel.id]||{};
- $('detail').innerHTML=`${diagram(v)}<div><h2>${sel.id}</h2><p>${ALT[N[sel.r]]?'Also written '+ALT[N[sel.r]]+sel.t[0]+'. ':''}${sel.n} ${sel.t[1].toLowerCase()}. Shape ${alt+1} of ${list.length}</p>
- <div class="row"><select data-pat aria-label="Picking style">${Object.entries(PAT).map(([k,p])=>`<option value="${k}" ${k===pat?'selected':''}>${p[0]}</option>`).join('')}</select><button data-a="play">Play</button><button data-a="next">Next shape</button><button data-a="close">Close</button></div>
- <div class="row" style="margin-top:8px"><button data-a="fav" aria-pressed="${!!m.fav}">Favourite</button><button data-a="want" aria-pressed="${m.s==='want'}">Want to learn</button><button data-a="learned" aria-pressed="${m.s==='learned'}">Learned</button></div></div>`;
+ $('detail').innerHTML=`${diagram(v)}<div class="detail-body"><div class="detail-head"><h2>${sel.id}</h2><button data-a="close" aria-label="Close">✕</button></div><p>${ALT[N[sel.r]]?'Also written '+ALT[N[sel.r]]+sel.t[0]+' · ':''}${sel.n} ${sel.t[1].toLowerCase()} · Shape ${alt+1} of ${list.length}</p>
+ <div class="row"><select data-pat aria-label="Picking style">${Object.entries(PAT).map(([k,p])=>`<option value="${k}" ${k===pat?'selected':''}>${p[0]}</option>`).join('')}</select><button data-a="play">▶ Play</button><button data-a="next">Next shape</button></div>
+ <div class="row detail-status"><button data-a="fav" aria-pressed="${!!m.fav}">★ Favourite</button><button data-a="want" aria-pressed="${m.s==='want'}">Want to learn</button><button data-a="learned" aria-pressed="${m.s==='learned'}">✓ Learned</button></div></div>`;
 }
 function grid(){
  const mine=location.hash==='#mine';
@@ -190,8 +991,8 @@ function grid(){
   return(k===''||c.r==k)&&(t===''||c.t===T[t])});
  if(q)res.sort((a,b)=>a.id.length-b.id.length);
  const vals=Object.values(store);
- $('count').textContent=`${res.length} chords. ${vals.filter(m=>m.s==='learned').length} learned, ${vals.filter(m=>m.s==='want').length} to learn.`;
- $('grid').innerHTML=res.slice(0,limit).map(c=>`<button data-id="${c.id}" class="${c===sel?'on':''}">${diagram(shapes(c)[0])}${c.id}${(store[c.id]||{}).fav?' ★':''}</button>`).join('')||'<p>No chords here yet. Change the filters, or add chords to this list.</p>';
+ $('count').textContent=`${res.length} chords · ${vals.filter(m=>m.s==='learned').length} learned · ${vals.filter(m=>m.s==='want').length} to learn`;
+ $('grid').innerHTML=res.slice(0,limit).map(c=>`<button data-id="${c.id}" class="${c===sel?'on':''}">${diagram(shapes(c)[0])}<span>${c.id}${(store[c.id]||{}).fav?' ★':''}</span></button>`).join('')||'<p>No chords here yet. Change the filters, or add chords to this list.</p>';
  $('more').hidden=res.length<=limit;
 }
 $('detail').onchange=e=>{pat=e.target.value;stop();play(shapes(sel)[alt])};
@@ -217,14 +1018,15 @@ const PROGS=[['Pop anthem',[I,V,vi,IV]],['Campfire',[I,IV,V,IV]],['Fifties',[I,v
 let k0=0;
 // each chord is played through its pattern twice
 const PICKS=[['Campfire singalong','camp',[I,IV,V,I]],['Country campfire','boom',[I,IV,I,V]],['Quiet background','arp',[[0,'maj7'],[5,'maj7'],[9,'m7'],V]],['Folk story','travis',[I,vi,IV,V]],['Medieval tavern','lute',[vi,V,vi,iii]],['Old-world waltz','waltz',[I,IV,V,I]],['Rainy evening','arp',[vi,IV,I,V]]];
-const picks=()=>'<p><small>B = bass string, A = next string up, 3 2 1 = three highest strings of the shape, ↓ ↑ = strum, · = wait.</small></p><button data-stop="1">Stop</button>'+PICKS.map(([t,k,p],i)=>`<div class="prog"><h3>${t}</h3><p>${PAT[k][0]}: ${PAT[k][1].replace(/S/g,'↓').replace(/U/g,'↑').replace(/-/g,'·')}</p><div class="row">${p.map(c=>btn(name(c))).join('')}<button data-k="${i}" aria-label="Play ${t}">▶ Play</button></div></div>`).join('');
+const picks=()=>'<div class="picks-bar"><p><strong>Legend:</strong> B = bass string, A = next string up, 3 2 1 = three highest strings, ↓ ↑ = strum, · = wait.</p><button data-stop="1">■ Stop</button></div>'+PICKS.map(([t,k,p],i)=>`<div class="prog"><h3>${t}</h3><p>${PAT[k][0]} <span class="pattern-notation">${PAT[k][1].replace(/S/g,'↓').replace(/U/g,'↑').replace(/-/g,'·')}</span></p><div class="row">${p.map(c=>btn(name(c))).join('')}<button data-k="${i}" aria-label="Play ${t}">▶ Play</button></div></div>`).join('');
 const name=([n,s])=>N[(k0+n)%12]+s;
 // flat keys, and the flattened seventh, are written with flats
 const label=id=>{const r=id[1]==='#'?id.slice(0,2):id[0];return ([1,3,5,8,10].includes(k0)||N.indexOf(r)===(k0+10)%12)&&ALT[r]?ALT[r]+id.slice(r.length):id};
 const btn=id=>`<button data-c="${id}">${label(id)}</button>`;
-const group=(title,list)=>`<h3>${title}</h3><div class="row">${list.map(c=>btn(name(c))).join('')}</div>`;
+const group=(title,list)=>`<div class="jam-card"><h3>${title}</h3><div class="row">${list.map(c=>btn(name(c))).join('')}</div></div>`;
+const innerGroup=(title,list)=>`<h3>${title}</h3><div class="row">${list.map(c=>btn(name(c))).join('')}</div>`;
 function jam(){
- $('jam').innerHTML=location.hash==='#picking'?picks():location.hash!=='#progressions'?group('Major chords that fit',[I,IV,V])+group('Minor chords that fit',[ii,iii,vi])+'<details><summary>More colour</summary>'+group('For tension',[[11,'dim']])+group('Richer versions',[[0,'maj7'],[2,'m7'],[4,'m7'],[5,'maj7'],[7,'7'],[9,'m7'],[11,'m7b5']])+'</details>':PROGS.map(([t,p],i)=>`<div class="prog"><p>${t}</p><div class="row">${p.map(c=>btn(name(c))).join('')}<button data-p="${i}" aria-label="Play ${t}">▶ Play</button></div></div>`).join('');
+ $('jam').innerHTML=location.hash==='#picking'?picks():location.hash!=='#progressions'?group('Major chords that fit',[I,IV,V])+group('Minor chords that fit',[ii,iii,vi])+'<details><summary>More colour</summary>'+innerGroup('For tension',[[11,'dim']])+innerGroup('Richer versions',[[0,'maj7'],[2,'m7'],[4,'m7'],[5,'maj7'],[7,'7'],[9,'m7'],[11,'m7b5']])+'</details>':PROGS.map(([t,p],i)=>`<div class="prog"><h3>${t}</h3><div class="row">${p.map(c=>btn(name(c))).join('')}<button data-p="${i}" aria-label="Play ${t}">▶ Play</button></div></div>`).join('');
 }
 $('jamkey').innerHTML=N.map((n,i)=>`<option value="${i}">${({1:'Db',3:'Eb',8:'Ab',10:'Bb'})[i]||n}</option>`).join('');
 $('jamkey').onchange=e=>{k0=+e.target.value;jam()};
@@ -247,11 +1049,10 @@ function route(){
 }
 window.onhashchange=route;
 route();
-</script>
- <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
 </script>
 </body>
 </html>
